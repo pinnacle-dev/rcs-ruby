@@ -5,10 +5,14 @@ module Pinnacle
     module Url
       class Client
         # @param client [Pinnacle::Internal::Http::RawClient]
+        # @param base_url [String, nil]
+        # @param environment [Hash[Symbol, String], nil]
         #
         # @return [void]
-        def initialize(client:)
+        def initialize(client:, base_url: nil, environment: nil)
           @client = client
+          @base_url = base_url
+          @environment = environment
         end
 
         # Create a shortened URL that redirects visitors to the provided destination URL.
@@ -25,7 +29,7 @@ module Pinnacle
         def create(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "tools/url",
             body: Pinnacle::Tools::Url::Types::CreateUrlParams.new(params).to_h,
@@ -60,7 +64,7 @@ module Pinnacle
         def get(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "GET",
             path: "tools/url/#{URI.encode_uri_component(params[:link_id].to_s)}",
             request_options: request_options
@@ -99,7 +103,7 @@ module Pinnacle
           body = request_data.except(*non_body_param_names)
 
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "PUT",
             path: "tools/url/#{URI.encode_uri_component(params[:link_id].to_s)}",
             body: body,
@@ -133,7 +137,7 @@ module Pinnacle
         def list(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "tools/url/list",
             body: Pinnacle::Tools::Url::Types::ListLinksParams.new(params).to_h,

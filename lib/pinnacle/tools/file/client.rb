@@ -5,10 +5,14 @@ module Pinnacle
     module File
       class Client
         # @param client [Pinnacle::Internal::Http::RawClient]
+        # @param base_url [String, nil]
+        # @param environment [Hash[Symbol, String], nil]
         #
         # @return [void]
-        def initialize(client:)
+        def initialize(client:, base_url: nil, environment: nil)
           @client = client
+          @base_url = base_url
+          @environment = environment
         end
 
         # Generate presigned URLs that let you upload files directly to our storage and allow your users to download
@@ -26,7 +30,7 @@ module Pinnacle
         def upload(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "tools/files/upload",
             body: Pinnacle::Tools::File::Types::UploadFileParams.new(params).to_h,
@@ -65,7 +69,7 @@ module Pinnacle
         def refresh(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "tools/files/refresh",
             body: Pinnacle::Tools::File::Types::RefreshFileParams.new(params).to_h,

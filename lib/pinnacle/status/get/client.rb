@@ -5,10 +5,14 @@ module Pinnacle
     module Get
       class Client
         # @param client [Pinnacle::Internal::Http::RawClient]
+        # @param base_url [String, nil]
+        # @param environment [Hash[Symbol, String], nil]
         #
         # @return [void]
-        def initialize(client:)
+        def initialize(client:, base_url: nil, environment: nil)
           @client = client
+          @base_url = base_url
+          @environment = environment
         end
 
         # Retrieve a brand's status.
@@ -26,7 +30,7 @@ module Pinnacle
         def brand(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "GET",
             path: "status/brand/#{URI.encode_uri_component(params[:brand_id].to_s)}",
             request_options: request_options
@@ -60,7 +64,7 @@ module Pinnacle
         def toll_free(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "GET",
             path: "status/toll-free-campaign/#{URI.encode_uri_component(params[:campaign_id].to_s)}",
             request_options: request_options
@@ -94,7 +98,7 @@ module Pinnacle
         def dlc(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "GET",
             path: "status/dlc-campaign/#{URI.encode_uri_component(params[:campaign_id].to_s)}",
             request_options: request_options
@@ -128,7 +132,7 @@ module Pinnacle
         def rcs(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "GET",
             path: "status/rcs-campaign/#{URI.encode_uri_component(params[:campaign_id].to_s)}",
             request_options: request_options
@@ -164,7 +168,7 @@ module Pinnacle
         def phone_number(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "GET",
             path: "status/phone-number/#{URI.encode_uri_component(params[:phone_number].to_s)}",
             request_options: request_options

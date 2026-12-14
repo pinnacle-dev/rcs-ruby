@@ -4,10 +4,14 @@ module Pinnacle
   module Contacts
     class Client
       # @param client [Pinnacle::Internal::Http::RawClient]
+      # @param base_url [String, nil]
+      # @param environment [Hash[Symbol, String], nil]
       #
       # @return [void]
-      def initialize(client:)
+      def initialize(client:, base_url: nil, environment: nil)
         @client = client
+        @base_url = base_url
+        @environment = environment
       end
 
       # Retrieve contact information for a given number.
@@ -30,7 +34,7 @@ module Pinnacle
         query_params["phoneNumber"] = params[:phone_number] if params.key?(:phone_number)
 
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "GET",
           path: "contacts",
           query: query_params,
@@ -64,7 +68,7 @@ module Pinnacle
       def create(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "contacts",
           body: Pinnacle::Contacts::Types::CreateContactParams.new(params).to_h,
@@ -98,7 +102,7 @@ module Pinnacle
       def update(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "PUT",
           path: "contacts",
           body: Pinnacle::Contacts::Types::UpdateContactParams.new(params).to_h,
@@ -132,7 +136,7 @@ module Pinnacle
       def list(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "contacts/list",
           body: Pinnacle::Contacts::Types::ListContactsParams.new(params).to_h,

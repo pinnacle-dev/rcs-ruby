@@ -4,10 +4,14 @@ module Pinnacle
   module Audiences
     class Client
       # @param client [Pinnacle::Internal::Http::RawClient]
+      # @param base_url [String, nil]
+      # @param environment [Hash[Symbol, String], nil]
       #
       # @return [void]
-      def initialize(client:)
+      def initialize(client:, base_url: nil, environment: nil)
         @client = client
+        @base_url = base_url
+        @environment = environment
       end
 
       # Retrieve an audience by ID with optional pagination.
@@ -32,7 +36,7 @@ module Pinnacle
         query_params["limit"] = params[:limit] if params.key?(:limit)
 
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "GET",
           path: "audiences",
           query: query_params,
@@ -67,7 +71,7 @@ module Pinnacle
       def create(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "audiences",
           body: Pinnacle::Audiences::Types::CreateAudienceParams.new(params).to_h,
@@ -107,7 +111,7 @@ module Pinnacle
         query_params["id"] = params[:id] if params.key?(:id)
 
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "DELETE",
           path: "audiences",
           query: query_params,
@@ -144,7 +148,7 @@ module Pinnacle
       def update(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "PATCH",
           path: "audiences",
           body: Pinnacle::Audiences::Types::UpdateAudienceParams.new(params).to_h,
@@ -178,7 +182,7 @@ module Pinnacle
       def list(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "audiences/list",
           body: Pinnacle::Audiences::Types::ListAudiencesParams.new(params).to_h,
@@ -200,7 +204,7 @@ module Pinnacle
 
       # @return [Pinnacle::Contacts::Client]
       def contacts
-        @contacts ||= Pinnacle::Audiences::Contacts::Client.new(client: @client)
+        @contacts ||= Pinnacle::Audiences::Contacts::Client.new(client: @client, base_url: @base_url, environment: @environment)
       end
     end
   end

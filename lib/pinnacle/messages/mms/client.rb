@@ -5,10 +5,14 @@ module Pinnacle
     module Mms
       class Client
         # @param client [Pinnacle::Internal::Http::RawClient]
+        # @param base_url [String, nil]
+        # @param environment [Hash[Symbol, String], nil]
         #
         # @return [void]
-        def initialize(client:)
+        def initialize(client:, base_url: nil, environment: nil)
           @client = client
+          @base_url = base_url
+          @environment = environment
         end
 
         # Send a MMS immediately or schedule it for future delivery.
@@ -25,7 +29,7 @@ module Pinnacle
         def send_(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "messages/send/mms",
             body: Pinnacle::Messages::Mms::Types::Mms.new(params).to_h,
@@ -59,7 +63,7 @@ module Pinnacle
         def validate(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "messages/validate/mms",
             body: Pinnacle::Types::MmsContent.new(params).to_h,

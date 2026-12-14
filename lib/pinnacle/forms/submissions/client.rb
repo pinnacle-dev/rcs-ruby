@@ -5,10 +5,14 @@ module Pinnacle
     module Submissions
       class Client
         # @param client [Pinnacle::Internal::Http::RawClient]
+        # @param base_url [String, nil]
+        # @param environment [Hash[Symbol, String], nil]
         #
         # @return [void]
-        def initialize(client:)
+        def initialize(client:, base_url: nil, environment: nil)
           @client = client
+          @base_url = base_url
+          @environment = environment
         end
 
         # Paginated list of completed submissions for a form, newest first. Each row includes the submitted `data` keyed
@@ -31,7 +35,7 @@ module Pinnacle
           body = request_data.except(*non_body_param_names)
 
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "forms/#{URI.encode_uri_component(params[:id].to_s)}/submissions/list",
             body: body,

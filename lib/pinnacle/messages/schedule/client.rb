@@ -5,10 +5,14 @@ module Pinnacle
     module Schedule
       class Client
         # @param client [Pinnacle::Internal::Http::RawClient]
+        # @param base_url [String, nil]
+        # @param environment [Hash[Symbol, String], nil]
         #
         # @return [void]
-        def initialize(client:)
+        def initialize(client:, base_url: nil, environment: nil)
           @client = client
+          @base_url = base_url
+          @environment = environment
         end
 
         # Cancel a scheduled message or blast. <br>
@@ -29,7 +33,7 @@ module Pinnacle
         def cancel(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "DELETE",
             path: "messages/schedule/#{URI.encode_uri_component(params[:id].to_s)}",
             request_options: request_options

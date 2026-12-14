@@ -2,6 +2,6 @@
 
 module Pinnacle
   class Environment
-    DEFAULT = "https://api.pinnacle.sh"
+    DEFAULT = { base: "https://api.pinnacle.sh", voice: "https://voice.pinnacle.sh" }.freeze
   end
 end
