@@ -4,10 +4,14 @@ module Pinnacle
   module Brands
     class Client
       # @param client [Pinnacle::Internal::Http::RawClient]
+      # @param base_url [String, nil]
+      # @param environment [Hash[Symbol, String], nil]
       #
       # @return [void]
-      def initialize(client:)
+      def initialize(client:, base_url: nil, environment: nil)
         @client = client
+        @base_url = base_url
+        @environment = environment
       end
 
       # Automatically populate brand information based on partial input data you provide.
@@ -24,7 +28,7 @@ module Pinnacle
       def autofill(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "brands/autofill",
           body: Pinnacle::Brands::Types::AutofillBrandParams.new(params).to_h,
@@ -65,7 +69,7 @@ module Pinnacle
       def upsert(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "brands",
           body: Pinnacle::Brands::Types::UpsertBrandParams.new(params).to_h,
@@ -104,7 +108,7 @@ module Pinnacle
         query_params["hideEIN"] = params[:hide_ein] if params.key?(:hide_ein)
 
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "GET",
           path: "brands/#{URI.encode_uri_component(params[:id].to_s)}",
           query: query_params,
@@ -139,7 +143,7 @@ module Pinnacle
       def submit(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "brands/#{URI.encode_uri_component(params[:brand_id].to_s)}/submit",
           request_options: request_options
@@ -172,7 +176,7 @@ module Pinnacle
       def validate(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "brands/validate",
           body: Pinnacle::Types::OptionalBrandInfo.new(params).to_h,
@@ -212,7 +216,7 @@ module Pinnacle
         body = request_data.except(*non_body_param_names)
 
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "brands/#{URI.encode_uri_component(params[:brand_id].to_s)}/vet",
           body: body,
@@ -246,7 +250,7 @@ module Pinnacle
       def list(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "brands/list",
           body: Pinnacle::Brands::Types::ListBrandsParams.new(params).to_h,

@@ -4,10 +4,14 @@ module Pinnacle
   module Webhooks
     class Client
       # @param client [Pinnacle::Internal::Http::RawClient]
+      # @param base_url [String, nil]
+      # @param environment [Hash[Symbol, String], nil]
       #
       # @return [void]
-      def initialize(client:)
+      def initialize(client:, base_url: nil, environment: nil)
         @client = client
+        @base_url = base_url
+        @environment = environment
       end
 
       # Retrieve all webhook that are set up to receive events for specific URLs or phone numbers.
@@ -24,7 +28,7 @@ module Pinnacle
       def get(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "webhooks",
           body: Pinnacle::Webhooks::Types::GetWebhookParams.new(params).to_h,
@@ -58,7 +62,7 @@ module Pinnacle
       def list(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "webhooks/list",
           body: Pinnacle::Webhooks::Types::ListWebhooksParams.new(params).to_h,
@@ -105,7 +109,7 @@ module Pinnacle
       def attach(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "webhooks/attach",
           body: Pinnacle::Webhooks::Types::AttachWebhookParams.new(params).to_h,
@@ -143,7 +147,7 @@ module Pinnacle
       def detach(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "webhooks/detach",
           body: Pinnacle::Webhooks::Types::DetachWebhookParams.new(params).to_h,

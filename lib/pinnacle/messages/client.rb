@@ -4,10 +4,14 @@ module Pinnacle
   module Messages
     class Client
       # @param client [Pinnacle::Internal::Http::RawClient]
+      # @param base_url [String, nil]
+      # @param environment [Hash[Symbol, String], nil]
       #
       # @return [void]
-      def initialize(client:)
+      def initialize(client:, base_url: nil, environment: nil)
         @client = client
+        @base_url = base_url
+        @environment = environment
       end
 
       # Retrieve a previously sent message.
@@ -25,7 +29,7 @@ module Pinnacle
       def get(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "GET",
           path: "messages/#{URI.encode_uri_component(params[:id].to_s)}",
           request_options: request_options
@@ -58,7 +62,7 @@ module Pinnacle
       def react(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "messages/react",
           body: Pinnacle::Messages::Types::ReactMessageParams.new(params).to_h,
@@ -92,7 +96,7 @@ module Pinnacle
       def list(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "messages/list",
           body: Pinnacle::Messages::Types::ListMessagesParams.new(params).to_h,
@@ -114,42 +118,42 @@ module Pinnacle
 
       # @return [Pinnacle::Sms::Client]
       def sms
-        @sms ||= Pinnacle::Messages::Sms::Client.new(client: @client)
+        @sms ||= Pinnacle::Messages::Sms::Client.new(client: @client, base_url: @base_url, environment: @environment)
       end
 
       # @return [Pinnacle::Mms::Client]
       def mms
-        @mms ||= Pinnacle::Messages::Mms::Client.new(client: @client)
+        @mms ||= Pinnacle::Messages::Mms::Client.new(client: @client, base_url: @base_url, environment: @environment)
       end
 
       # @return [Pinnacle::Rcs::Client]
       def rcs
-        @rcs ||= Pinnacle::Messages::Rcs::Client.new(client: @client)
+        @rcs ||= Pinnacle::Messages::Rcs::Client.new(client: @client, base_url: @base_url, environment: @environment)
       end
 
       # @return [Pinnacle::Blast::Client]
       def blast
-        @blast ||= Pinnacle::Messages::Blast::Client.new(client: @client)
+        @blast ||= Pinnacle::Messages::Blast::Client.new(client: @client, base_url: @base_url, environment: @environment)
       end
 
       # @return [Pinnacle::Schedule::Client]
       def schedule
-        @schedule ||= Pinnacle::Messages::Schedule::Client.new(client: @client)
+        @schedule ||= Pinnacle::Messages::Schedule::Client.new(client: @client, base_url: @base_url, environment: @environment)
       end
 
       # @return [Pinnacle::Schedules::Client]
       def schedules
-        @schedules ||= Pinnacle::Messages::Schedules::Client.new(client: @client)
+        @schedules ||= Pinnacle::Messages::Schedules::Client.new(client: @client, base_url: @base_url, environment: @environment)
       end
 
       # @return [Pinnacle::Blasts::Client]
       def blasts
-        @blasts ||= Pinnacle::Messages::Blasts::Client.new(client: @client)
+        @blasts ||= Pinnacle::Messages::Blasts::Client.new(client: @client, base_url: @base_url, environment: @environment)
       end
 
       # @return [Pinnacle::Simulate::Client]
       def simulate
-        @simulate ||= Pinnacle::Messages::Simulate::Client.new(client: @client)
+        @simulate ||= Pinnacle::Messages::Simulate::Client.new(client: @client, base_url: @base_url, environment: @environment)
       end
     end
   end

@@ -4,10 +4,14 @@ module Pinnacle
   module PhoneNumbers
     class Client
       # @param client [Pinnacle::Internal::Http::RawClient]
+      # @param base_url [String, nil]
+      # @param environment [Hash[Symbol, String], nil]
       #
       # @return [void]
-      def initialize(client:)
+      def initialize(client:, base_url: nil, environment: nil)
         @client = client
+        @base_url = base_url
+        @environment = environment
       end
 
       # Search for available phone numbers that match your exact criteria.
@@ -24,7 +28,7 @@ module Pinnacle
       def search(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "phone-numbers/search",
           body: Pinnacle::PhoneNumbers::Types::SearchPhoneNumberParams.new(params).to_h,
@@ -58,7 +62,7 @@ module Pinnacle
       def buy(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "phone-numbers/buy",
           body: Pinnacle::PhoneNumbers::Types::BuyPhoneNumberParams.new(params).to_h,
@@ -90,7 +94,7 @@ module Pinnacle
       def get(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "phone-numbers/details",
           body: Pinnacle::PhoneNumbers::Types::RetrievePhoneNumberDetailsParams.new(params).to_h,
@@ -124,7 +128,7 @@ module Pinnacle
       def list(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "phone-numbers/list",
           body: Pinnacle::PhoneNumbers::Types::ListPhoneNumbersParams.new(params).to_h,
@@ -146,7 +150,7 @@ module Pinnacle
 
       # @return [Pinnacle::Campaign::Client]
       def campaign
-        @campaign ||= Pinnacle::PhoneNumbers::Campaign::Client.new(client: @client)
+        @campaign ||= Pinnacle::PhoneNumbers::Campaign::Client.new(client: @client, base_url: @base_url, environment: @environment)
       end
     end
   end

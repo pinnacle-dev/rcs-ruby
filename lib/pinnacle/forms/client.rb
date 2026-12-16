@@ -4,10 +4,14 @@ module Pinnacle
   module Forms
     class Client
       # @param client [Pinnacle::Internal::Http::RawClient]
+      # @param base_url [String, nil]
+      # @param environment [Hash[Symbol, String], nil]
       #
       # @return [void]
-      def initialize(client:)
+      def initialize(client:, base_url: nil, environment: nil)
         @client = client
+        @base_url = base_url
+        @environment = environment
       end
 
       # Retrieve a form by id. Includes submission count, last submission timestamp, and archive state.
@@ -25,7 +29,7 @@ module Pinnacle
       def get(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "GET",
           path: "forms/#{URI.encode_uri_component(params[:id].to_s)}",
           request_options: request_options
@@ -64,7 +68,7 @@ module Pinnacle
         body = request_data.except(*non_body_param_names)
 
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "PATCH",
           path: "forms/#{URI.encode_uri_component(params[:id].to_s)}",
           body: body,
@@ -98,7 +102,7 @@ module Pinnacle
       def list(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "forms/list",
           body: Pinnacle::Forms::Types::ListFormsParams.new(params).to_h,
@@ -137,7 +141,7 @@ module Pinnacle
       def create(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "forms",
           body: params,
@@ -174,7 +178,7 @@ module Pinnacle
       # for embedding the URL in your own outreach.
       #
       # On completion, a `FORM.SUBMISSION` webhook event is delivered to webhooks subscribed to the sender. See
-      # [Receiving Messages and User Events](/guides/messages/receiving).
+      # [Receiving Message, Call, and User Events](/guides/messages/receiving).
       #
       # @param request_options [Hash]
       # @param params [Pinnacle::Types::SendFormParams]
@@ -188,7 +192,7 @@ module Pinnacle
       def send_(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "forms/send",
           body: Pinnacle::Types::SendFormParams.new(params).to_h,
@@ -210,7 +214,7 @@ module Pinnacle
 
       # @return [Pinnacle::Submissions::Client]
       def submissions
-        @submissions ||= Pinnacle::Forms::Submissions::Client.new(client: @client)
+        @submissions ||= Pinnacle::Forms::Submissions::Client.new(client: @client, base_url: @base_url, environment: @environment)
       end
     end
   end

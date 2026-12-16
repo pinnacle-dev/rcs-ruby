@@ -5,10 +5,14 @@ module Pinnacle
     module Rcs
       class Client
         # @param client [Pinnacle::Internal::Http::RawClient]
+        # @param base_url [String, nil]
+        # @param environment [Hash[Symbol, String], nil]
         #
         # @return [void]
-        def initialize(client:)
+        def initialize(client:, base_url: nil, environment: nil)
           @client = client
+          @base_url = base_url
+          @environment = environment
         end
 
         # Generate campaign details based off existing campaign and the brand it's connected to.
@@ -25,7 +29,7 @@ module Pinnacle
         def autofill(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "campaigns/rcs/autofill",
             body: Pinnacle::Types::AutofillCampaignParams.new(params).to_h,
@@ -60,7 +64,7 @@ module Pinnacle
         def get(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "GET",
             path: "campaigns/rcs/#{URI.encode_uri_component(params[:campaign_id].to_s)}",
             request_options: request_options
@@ -94,7 +98,7 @@ module Pinnacle
         def submit(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "campaigns/rcs/submit/#{URI.encode_uri_component(params[:campaign_id].to_s)}",
             request_options: request_options
@@ -119,7 +123,7 @@ module Pinnacle
         # **To create a new campaign:** Omit `campaignId` — one will be generated automatically.
         #
         # **Before you start:** Create a [brand](/api-reference/brands/upsert) first — you'll need its `id` for the
-        # [`brand`](#request.body.brand) field.
+        # [`brand`](#request-body.applicationjson.body.brand) field.
         #
         # All fields are **required** unless specified otherwise, and will be validated when
         # [submitted](/api-reference/campaigns/rcs/submit).
@@ -137,7 +141,7 @@ module Pinnacle
         def upsert(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "campaigns/rcs",
             body: Pinnacle::Campaigns::Rcs::Types::UpsertRcsCampaignParams.new(params).to_h,
@@ -171,7 +175,7 @@ module Pinnacle
         def validate(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "campaigns/rcs/validate",
             body: Pinnacle::Types::ValidateCampaignParams.new(params).to_h,
@@ -206,7 +210,7 @@ module Pinnacle
         def list(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "campaigns/rcs/list",
             body: Pinnacle::Campaigns::Rcs::Types::ListRcsCampaignsParams.new(params).to_h,

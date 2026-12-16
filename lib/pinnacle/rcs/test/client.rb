@@ -5,10 +5,14 @@ module Pinnacle
     module Test
       class Client
         # @param client [Pinnacle::Internal::Http::RawClient]
+        # @param base_url [String, nil]
+        # @param environment [Hash[Symbol, String], nil]
         #
         # @return [void]
-        def initialize(client:)
+        def initialize(client:, base_url: nil, environment: nil)
           @client = client
+          @base_url = base_url
+          @environment = environment
         end
 
         # Create a new RCS test agent for development and testing.
@@ -58,7 +62,7 @@ module Pinnacle
         def create_agent(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "rcs/test/agents",
             body: Pinnacle::Rcs::Test::Types::CreateTestAgentRequest.new(params).to_h,
@@ -113,7 +117,7 @@ module Pinnacle
           body = request_data.except(*non_body_param_names)
 
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "PATCH",
             path: "rcs/test/agents/#{URI.encode_uri_component(params[:agent_id].to_s)}",
             body: body,
@@ -184,7 +188,7 @@ module Pinnacle
           body = request_data.except(*non_body_param_names)
 
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "rcs/test/agents/#{URI.encode_uri_component(params[:agent_id].to_s)}/whitelist",
             body: body,
@@ -248,7 +252,7 @@ module Pinnacle
           query_params["phoneNumber"] = params[:phone_number] if params.key?(:phone_number)
 
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "GET",
             path: "rcs/test/agents/#{URI.encode_uri_component(params[:agent_id].to_s)}/numbers",
             query: query_params,

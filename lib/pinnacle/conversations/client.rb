@@ -4,10 +4,14 @@ module Pinnacle
   module Conversations
     class Client
       # @param client [Pinnacle::Internal::Http::RawClient]
+      # @param base_url [String, nil]
+      # @param environment [Hash[Symbol, String], nil]
       #
       # @return [void]
-      def initialize(client:)
+      def initialize(client:, base_url: nil, environment: nil)
         @client = client
+        @base_url = base_url
+        @environment = environment
       end
 
       # Fetch a specific conversation using either its unique identifier or by matching sender and recipient details.
@@ -24,7 +28,7 @@ module Pinnacle
       def get(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "conversations/get",
           body: Pinnacle::Types::GetConversationParams.new(params).to_h,
@@ -56,7 +60,7 @@ module Pinnacle
       def list(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "conversations/list",
           body: Pinnacle::Conversations::Types::ListConversationsParams.new(params).to_h,
@@ -90,7 +94,7 @@ module Pinnacle
       def update(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "conversations/update",
           body: Pinnacle::Conversations::Types::UpdateConversationParams.new(params).to_h,
@@ -143,7 +147,7 @@ module Pinnacle
         query_params["dateTo"] = params[:date_to] if params.key?(:date_to)
 
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "conversations/#{URI.encode_uri_component(params[:id].to_s)}/messages",
           query: query_params,

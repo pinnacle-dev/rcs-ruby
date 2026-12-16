@@ -4,10 +4,14 @@ module Pinnacle
   module Rcs
     class Client
       # @param client [Pinnacle::Internal::Http::RawClient]
+      # @param base_url [String, nil]
+      # @param environment [Hash[Symbol, String], nil]
       #
       # @return [void]
-      def initialize(client:)
+      def initialize(client:, base_url: nil, environment: nil)
         @client = client
+        @base_url = base_url
+        @environment = environment
       end
 
       # Retrieve details of an RCS agent by its ID.
@@ -28,7 +32,7 @@ module Pinnacle
       def get_agent(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "GET",
           path: "rcs/#{URI.encode_uri_component(params[:agent_id].to_s)}",
           request_options: request_options
@@ -64,7 +68,7 @@ module Pinnacle
       def get_capabilities(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "rcs/capabilities",
           body: Pinnacle::Rcs::Types::RcsCapabilitiesQuery.new(params).to_h,
@@ -101,7 +105,7 @@ module Pinnacle
       def get_link(request_options: {}, **params)
         params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
         request = Pinnacle::Internal::JSON::Request.new(
-          base_url: request_options[:base_url],
+          base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
           method: "POST",
           path: "rcs/link",
           body: Pinnacle::Rcs::Types::RcsLinkRequest.new(params).to_h,
@@ -123,17 +127,17 @@ module Pinnacle
 
       # @return [Pinnacle::Agents::Client]
       def agents
-        @agents ||= Pinnacle::Rcs::Agents::Client.new(client: @client)
+        @agents ||= Pinnacle::Rcs::Agents::Client.new(client: @client, base_url: @base_url, environment: @environment)
       end
 
       # @return [Pinnacle::WhitelistedNumbers::Client]
       def whitelisted_numbers
-        @whitelisted_numbers ||= Pinnacle::Rcs::WhitelistedNumbers::Client.new(client: @client)
+        @whitelisted_numbers ||= Pinnacle::Rcs::WhitelistedNumbers::Client.new(client: @client, base_url: @base_url, environment: @environment)
       end
 
       # @return [Pinnacle::Test::Client]
       def test
-        @test ||= Pinnacle::Rcs::Test::Client.new(client: @client)
+        @test ||= Pinnacle::Rcs::Test::Client.new(client: @client, base_url: @base_url, environment: @environment)
       end
     end
   end

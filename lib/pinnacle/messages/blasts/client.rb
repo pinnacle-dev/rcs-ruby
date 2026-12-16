@@ -5,10 +5,14 @@ module Pinnacle
     module Blasts
       class Client
         # @param client [Pinnacle::Internal::Http::RawClient]
+        # @param base_url [String, nil]
+        # @param environment [Hash[Symbol, String], nil]
         #
         # @return [void]
-        def initialize(client:)
+        def initialize(client:, base_url: nil, environment: nil)
           @client = client
+          @base_url = base_url
+          @environment = environment
         end
 
         # List all blasts with optional filtering and pagination. Results are sorted by creation date, newest first.
@@ -25,7 +29,7 @@ module Pinnacle
         def list(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "messages/blasts/list",
             body: Pinnacle::Messages::Blasts::Types::ListBlastsParams.new(params).to_h,

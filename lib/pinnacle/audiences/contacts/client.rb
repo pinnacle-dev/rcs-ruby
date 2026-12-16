@@ -5,10 +5,14 @@ module Pinnacle
     module Contacts
       class Client
         # @param client [Pinnacle::Internal::Http::RawClient]
+        # @param base_url [String, nil]
+        # @param environment [Hash[Symbol, String], nil]
         #
         # @return [void]
-        def initialize(client:)
+        def initialize(client:, base_url: nil, environment: nil)
           @client = client
+          @base_url = base_url
+          @environment = environment
         end
 
         # Remove contacts from an existing audience. This operation is idempotent.
@@ -28,7 +32,7 @@ module Pinnacle
         def remove(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "DELETE",
             path: "audiences/contacts",
             body: Pinnacle::Audiences::Contacts::Types::RemoveContactsParams.new(params).to_h,
@@ -66,7 +70,7 @@ module Pinnacle
         def add(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "PATCH",
             path: "audiences/contacts",
             body: Pinnacle::Audiences::Contacts::Types::AddContactsParams.new(params).to_h,

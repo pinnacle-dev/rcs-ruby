@@ -7,6 +7,9 @@
 # need to add it to the .fernignore file to prevent your changes from being overwritten.
 
 def add_custom_gemspec_data(spec)
+  # The voice helpers' default WebSocket client.
+  spec.add_dependency "websocket-client-simple", ">= 0.9.0", "< 1"
+
   # Example custom configurations (uncomment and modify as needed)
 
   # spec.authors = ["Your name"]

@@ -5,10 +5,14 @@ module Pinnacle
     module ContactCard
       class Client
         # @param client [Pinnacle::Internal::Http::RawClient]
+        # @param base_url [String, nil]
+        # @param environment [Hash[Symbol, String], nil]
         #
         # @return [void]
-        def initialize(client:)
+        def initialize(client:, base_url: nil, environment: nil)
           @client = client
+          @base_url = base_url
+          @environment = environment
         end
 
         # Retrieve contact information as a vCard and get a presigned URL to download the file. Contact cards can be
@@ -26,7 +30,7 @@ module Pinnacle
         def get(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "tools/contact-card",
             body: Pinnacle::Tools::ContactCard::Types::GetVcardParams.new(params).to_h,
@@ -61,7 +65,7 @@ module Pinnacle
         def upsert(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "tools/contact-card/upsert",
             body: Pinnacle::Tools::ContactCard::Types::UpsertVcardParams.new(params).to_h,

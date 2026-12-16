@@ -9,3 +9,4 @@ lib/rcs.rb
 .fern/replay.lock
 .fern/replay.yml
 .gitattributes
+custom.gemspec.rb

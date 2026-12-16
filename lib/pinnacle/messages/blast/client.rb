@@ -5,10 +5,14 @@ module Pinnacle
     module Blast
       class Client
         # @param client [Pinnacle::Internal::Http::RawClient]
+        # @param base_url [String, nil]
+        # @param environment [Hash[Symbol, String], nil]
         #
         # @return [void]
-        def initialize(client:)
+        def initialize(client:, base_url: nil, environment: nil)
           @client = client
+          @base_url = base_url
+          @environment = environment
         end
 
         # Send an SMS message to all contacts in an audience. <br>
@@ -30,7 +34,7 @@ module Pinnacle
         def sms(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "messages/blast/sms",
             body: Pinnacle::Messages::Blast::Types::BlastSms.new(params).to_h,
@@ -69,7 +73,7 @@ module Pinnacle
         def mms(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "messages/blast/mms",
             body: Pinnacle::Messages::Blast::Types::BlastMms.new(params).to_h,
@@ -109,7 +113,7 @@ module Pinnacle
         def rcs(request_options: {}, **params)
           params = Pinnacle::Internal::Types::Utils.normalize_keys(params)
           request = Pinnacle::Internal::JSON::Request.new(
-            base_url: request_options[:base_url],
+            base_url: request_options[:base_url] || @base_url || @environment&.dig(:base),
             method: "POST",
             path: "messages/blast/rcs",
             body: Pinnacle::Messages::Blast::Types::BlastRcs.new(params).to_h,
